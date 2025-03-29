@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 2.8)
-project(IoT_TEE)
+project(TEE)
 
 list(APPEND CMAKE_MODULE_PATH "/${CMAKE_INSTALL_LIBDIR}/cmake")
 
@@ -30,10 +30,10 @@ include_directories(${CMAKE_CURRENT_SOURCe_DIR})
 add_executable(enclave enclave.c gateway_client.c transmit.c)
 target_link_libraries(enclave aws-nitro-enclaves-sdk-c aws-c-auth aws-c-http aws-c-compression aws-c-io aws-c-sdkutils aws-c-cal aws-c-common json-c s2n m nsm crypto pthread dl)
 
-add_executable(iiot_device iiot_device.c gateway_client.c transmit.c attsdoc.c)
-target_link_libraries(iiot_device aws-nitro-enclaves-sdk-c aws-c-auth aws-c-http aws-c-compression aws-c-io aws-c-sdkutils aws-c-cal aws-c-common json-c s2n m nsm crypto pthread dl cbor)
+add_executable(client client.c gateway_client.c transmit.c attsdoc.c)
+target_link_libraries(client aws-nitro-enclaves-sdk-c aws-c-auth aws-c-http aws-c-compression aws-c-io aws-c-sdkutils aws-c-cal aws-c-common json-c s2n m nsm crypto pthread dl cbor)
 
-add_executable(gateway gateway.c transmit.c)
+add_executable(execution_agent execution_agent.c transmit.c)
 
 install(TARGETS enclave DESTINATION bin)
 

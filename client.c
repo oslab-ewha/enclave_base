@@ -18,10 +18,10 @@ static void
 usage(void)
 {
         fprintf(stdout,
-"Usage: iiot_device <options> <config path>\n"
+"Usage: client <options> <config path>\n"
 " <options>\n"
 "      -h: this message\n"
-"      -g <ip>: gateway IP\n"
+"      -a <ip>: execution agent IP\n"
         );
 }
 
@@ -53,10 +53,10 @@ need_offloading(void)
 }
 
 static void
-run_iiot_emulation(EVP_PKEY *pkey, EVP_PKEY *pubkey_enclave)
+run_client_emulation(EVP_PKEY *pkey, EVP_PKEY *pubkey_enclave)
 {
 	while (1) {
-		/* execute IIOT logic */
+		/* execute client computation */
 		if (need_offloading()) {
 			static int	n_offloads;
 			struct aws_string	*data_in, *data_out;
@@ -72,7 +72,7 @@ run_iiot_emulation(EVP_PKEY *pkey, EVP_PKEY *pubkey_enclave)
 			sleep(1);
 		}
 		else {
-			printf("run IIoT tasks locally\n");
+			printf("run computation tasks locally\n");
 			sleep(2);
 		}
 		printf("sleep until task period ends(3 secs)\n");
@@ -109,9 +109,9 @@ main(int argc, char **argv)
 	pubkey_enclave = validate_attsdoc(&attsdoc);
 	mykey = generate_rsa_keypair();
 
-	send_iiot_pubkey(mykey);
+	send_client_pubkey(mykey);
 
-	run_iiot_emulation(mykey, pubkey_enclave);
+	run_client_emulation(mykey, pubkey_enclave);
 
 	return 0;
 }

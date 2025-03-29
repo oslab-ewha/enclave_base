@@ -34,16 +34,16 @@ get_attsdoc(struct aws_byte_buf *attsdoc)
 static void
 run_service_offload(EVP_PKEY *pkey)
 {
-	EVP_PKEY	*pubkey_iiot;
+	EVP_PKEY	*pubkey_client;
 
-	pubkey_iiot = recv_iiot_pubkey();
+	pubkey_client = recv_client_pubkey();
 
 	while (1) {
 		static int	n_response;
 		char	msg[512];
 
 		snprintf(msg, sizeof(msg), "offload response: %d\n", n_response++);
-		response_offload(pkey, pubkey_iiot, msg);
+		response_offload(pkey, pubkey_client, msg);
 	}
 }
 

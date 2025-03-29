@@ -10,7 +10,7 @@
 #include "transmit.h"
 
 #define VSOCK_PORT     7000
-#define IOT_PORT       8000
+#define CLIENT_PORT       8000
 #define BUFFER_SIZE    8192
 
 static char	attsdoc_buf[8192];
@@ -60,72 +60,72 @@ accept_enclave(void)
 }
 
 static int
-accept_iiot_device(void)
+accept_client_device(void)
 {
-	struct sockaddr_in iot_addr = {
+	struct sockaddr_in client_addr = {
 		.sin_family = AF_INET,
-		.sin_port = htons(IOT_PORT),
+		.sin_port = htons(CLIENT_PORT),
 		.sin_addr.s_addr = INADDR_ANY
 	};
-	int	iot_sock;
+	int	client_sock;
 
-	iot_sock = socket(AF_INET, SOCK_STREAM, 0);
+	client_sock = socket(AF_INET, SOCK_STREAM, 0);
 	int opt = 1;
-	setsockopt(iot_sock, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
-	bind(iot_sock, (struct sockaddr*)&iot_addr, sizeof(iot_addr));
-	listen(iot_sock, 1);
-	printf("Gateway: waiting for IoT connection...\n");
+	setsockopt(client_sock, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+	bind(client_sock, (struct sockaddr*)&client_addr, sizeof(client_addr));
+	listen(client_sock, 1);
+	printf("Execution Agent: waiting for client connection...\n");
 
-	int	iiot_fd = accept(iot_sock, NULL, NULL);
-	printf("Gateway: IoT device connected.\n");
+	int	client_fd = accept(client_sock, NULL, NULL);
+	printf("Execution Agent: client device connected.\n");
 
-	send_enclave_attsdoc(iiot_fd);
+	send_enclave_attsdoc(client_fd);
 
-	return iiot_fd;
+	return client_fd;
 }
 
 static void
-relay_iiot_pubkey(int enclave_fd, int iiot_fd)
+relay_client_pubkey(int enclave_fd, int client_fd)
 {
 	char	buf[1024];
 	ssize_t	len, sent;
 
 	len = sizeof(buf);
-	recv_len_data(iiot_fd, buf, &len);
-	printf("Gateway: recv IIoT pubkey\n");
+	recv_len_data(client_fd, buf, &len);
+	printf("Gateway: recv client pubkey\n");
 	send_len_data(enclave_fd, buf, len);
-	printf("Gateway: sent IIoT pubkey\n");
+	printf("Gateway: sent client pubkey\n");
 }
 
 static void
-do_relay_offload(int enclave_fd, int iiot_fd)
+do_relay_offload(int enclave_fd, int client_fd)
 {
 	while (1) {
 		char	buf[1024];
 		ssize_t	len, sent;
 		
 		len = sizeof(buf);
-		recv_len_data(iiot_fd, buf, &len);
+		recv_len_data(client_fd, buf, &len);
 
 		send_len_data(enclave_fd, buf, len);
 
 		len = sizeof(buf);
 		recv_len_data(enclave_fd, buf, &len);
 
-		send_len_data(iiot_fd, buf, len);
+		send_len_data(client_fd, buf, len);
 	}
 }
 
 int
 main(void)
 {
-	int	enclave_fd, iiot_fd;
+	int	enclave_fd, client_fd;
 
 	enclave_fd = accept_enclave();
-	iiot_fd = accept_iiot_device();
+	client_fd = accept_client_device();
 
-	relay_iiot_pubkey(enclave_fd, iiot_fd);
-	do_relay_offload(enclave_fd, iiot_fd);
+	relay_client_pubkey(enclave_fd, client_fd);
+	do_relay_offload(enclave_fd, client_fd);
 
 	return 0;
 }

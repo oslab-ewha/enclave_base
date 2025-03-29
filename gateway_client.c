@@ -1,5 +1,5 @@
 #define GATEWAY_PORT_FOR_ENCLAVE 7000
-#define GATEWAY_PORT_FOR_IIOT_DEVICE 8000
+#define GATEWAY_PORT_FOR_CLIENT_DEVICE 8000
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,13 +39,13 @@ connect_gateway(const char *gateway_ip)
 		rc = connect(fd, (struct sockaddr *)&svm, sizeof(svm));
 	}
 	else {
-		struct sockaddr_in	iot_addr = {
+		struct sockaddr_in	gty_addr = {
 			.sin_family = AF_INET,
 			.sin_addr.s_addr = inet_addr(gateway_ip),
-			.sin_port = htons(GATEWAY_PORT_FOR_IIOT_DEVICE)
+			.sin_port = htons(GATEWAY_PORT_FOR_CLIENT_DEVICE)
 		};
 		fd = socket(AF_INET, SOCK_STREAM, 0);
-		rc = connect(fd, (struct sockaddr *)&iot_addr, sizeof(iot_addr));
+		rc = connect(fd, (struct sockaddr *)&gty_addr, sizeof(gty_addr));
 	}
 	if (rc < 0) {
 		perror("cannot connect");
@@ -78,7 +78,7 @@ recv_attsdoc(struct aws_byte_buf *attsdoc)
 }
 
 void
-send_iiot_pubkey(EVP_PKEY *pkey)
+send_client_pubkey(EVP_PKEY *pkey)
 {
 	BIO *bio = BIO_new(BIO_s_mem());
 	PEM_write_bio_PUBKEY(bio, pkey);
@@ -89,11 +89,11 @@ send_iiot_pubkey(EVP_PKEY *pkey)
 
 	BIO_free(bio);
 
-	printf("sent IIoT public key\n");
+	printf("sent client public key\n");
 }
 
 EVP_PKEY *
-recv_iiot_pubkey(void)
+recv_client_pubkey(void)
 {
 	char	buf[4096];
 	ssize_t	len;
@@ -105,7 +105,7 @@ recv_iiot_pubkey(void)
 	EVP_PKEY *pubkey = PEM_read_bio_PUBKEY(bio, NULL, NULL, NULL);
 	BIO_free(bio);
 
-	printf("recv IIoT public key\n");
+	printf("recv client public key\n");
 
 	return pubkey;
 }
@@ -145,7 +145,7 @@ request_offload(EVP_PKEY *pkey, EVP_PKEY *pubkey_enclave, struct aws_string *dat
 }
 
 void
-response_offload(EVP_PKEY *pkey, EVP_PKEY *pubkey_iiot, const char *response_msg)
+response_offload(EVP_PKEY *pkey, EVP_PKEY *pubkey_client, const char *response_msg)
 {
 	EVP_PKEY_CTX	*ctx;
 	struct aws_string	*data_out;
@@ -170,7 +170,7 @@ response_offload(EVP_PKEY *pkey, EVP_PKEY *pubkey_iiot, const char *response_msg
 
 	printf("offload data: %s\n", decrypted);
 
-	ctx = EVP_PKEY_CTX_new(pubkey_iiot, NULL);
+	ctx = EVP_PKEY_CTX_new(pubkey_client, NULL);
 	EVP_PKEY_encrypt_init(ctx);
 
 	EVP_PKEY_CTX_set_rsa_padding(ctx, RSA_PKCS1_OAEP_PADDING);

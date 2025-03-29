@@ -4,8 +4,8 @@
 #include "MQTTClient.h"
 
 #define ADDRESS    "ssl://192.168.12.175:8883"
-#define CLIENTID   "IoTDevice"
-#define TOPIC      "iot/data"
+#define CLIENTID   "ClientDevice"
+#define TOPIC      "client/data"
 #define QOS        1
 #define TIMEOUT    10000L
 
