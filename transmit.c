@@ -35,7 +35,7 @@ recv_len_data(int fd, char *data, ssize_t *psize)
 {
 	ssize_t recvd = 0;
 	ssize_t total_recvd = 0;
-	int len = 0;
+	int  len = 0;
 	char *plen = (char *)&len;
 
 	while (total_recvd < sizeof(int)) {
