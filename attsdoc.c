@@ -22,7 +22,7 @@ validate_attsdoc(struct aws_byte_buf *attsdoc)
 	}
 
 #ifdef DEBUG
-	// check CBOR type
+	// check CBOR type while removing
 	printf("Top-level CBOR item type: ");
 	if (cbor_isa_tag(item)) {
 		printf("Tag with value: %llu\n", cbor_tag_value(item));
