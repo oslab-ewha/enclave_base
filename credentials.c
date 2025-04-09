@@ -18,6 +18,7 @@ typedef struct {
 	struct aws_condition_variable	cond;
 } get_cred_ctx_t;
 
+
 static void
 credentials_ready(struct aws_credentials *credentials, int error_code, void *arg)
 {
